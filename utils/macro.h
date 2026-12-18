@@ -4,41 +4,53 @@
 #include <stddef.h>
 #include <string.h>
 
+#ifndef member_size
 /// @brief get member size of struct
 /// @param struct_t struct type
 /// @param member member name
 #define member_size(struct_t, member) sizeof(((struct_t *)0)->member)
+#endif
 
 #ifndef offsetof
 #define offsetof(struct_t, member) ((size_t)(&((struct_t *)0)->member))
 #endif
 
+#ifndef member_offset
 /// @brief get member offset in struct
 /// @param struct_t struct type
 /// @param member member name
 #define member_offset(struct_t, member) offsetof(struct_t, member)
+#endif
 
+#ifndef container_of
 /// @brief if you have the address of a struct's member, and you want to get the struct's address it belongs to
 /// @param ptr address of struct member
 /// @param struct_t struct type
 /// @param member member name
 #define container_of(ptr, struct_t, member) ((struct_t *)((char *)(ptr) - offsetof(struct_t, member)))
+#endif
 
 // create a anonymous variable on stack
 #define ANONYMOUS_PTR(type, ...)    (&(type){__VA_ARGS__})
 #define ANONYMOUS_ARRAY(type, ...)  ((type[]){__VA_ARGS__})
 #define ANONYMOUS_STRUCT(type, ...) ((type){__VA_ARGS__})
 
+#ifndef STRINGIFY
 // macro stringizing
 // Why do I need double layer of indirection for macros? https://stackoverflow.com/a/8232426
 #define STRINGIFY_(x) #x
 #define STRINGIFY(x)  STRINGIFY_(x)
+#endif
 
+#ifndef STRLEN
 // strlen() for string constant
 #define STRLEN(CONST_STR) (sizeof(CONST_STR) - 1)
+#endif
 
+#ifndef ARRAY_SIZE
 // calculate the length of an array
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof(arr[0]))
+#endif
 
 // integer tool
 #define MIN(a, b)           ((a) < (b) ? (a) : (b))
@@ -50,6 +62,7 @@
 #define FLOAT_EQUAL(a, b)  (ABS((a) - (b)) < 1e-6f)
 #define DOUBLE_EQUAL(a, b) (ABS((a) - (b)) < 1e-12)
 
+#ifndef CONCAT
 // macro concatenation
 // Why do I need double layer of indirection for macros? https://stackoverflow.com/a/8232426
 #define CONCAT_(x, y)          x##y
@@ -57,6 +70,7 @@
 #define CONCAT3(x, y, z)       CONCAT(CONCAT(x, y), z)
 #define CONCAT4(x, y, z, w)    CONCAT3(CONCAT(x, y), z, w)
 #define CONCAT5(x, y, z, v, w) CONCAT4(CONCAT(x, y), z, v, w)
+#endif
 
 // macro testing
 // See https://stackoverflow.com/questions/26099745/test-if-preprocessor-symbol-is-defined-inside-macro
@@ -118,9 +132,11 @@
 
 #define PG_ALIGN __attribute((aligned(4096)))
 
-#if !defined(likely)
-#define likely(cond)   __builtin_expect(cond, 1)  // if( likely(...) )
-#define unlikely(cond) __builtin_expect(cond, 0)  // if( unlikely(...) )
+#ifndef likely
+#define likely(x) __builtin_expect(!!(x), 1)
+#endif
+#ifndef unlikely
+#define unlikely(x) __builtin_expect(!!(x), 0)
 #endif
 
 #endif
