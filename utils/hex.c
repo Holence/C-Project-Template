@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
+#include <assert.h>
 
 #include "hex.h"
 
@@ -37,9 +38,9 @@ void _hex_dump(void *addr, size_t len, size_t num_per_line) {
 /// @return 写入的长度，即`bytes_len*2`
 /// @note require `bytes[] != hex[]`
 size_t bytes_to_hex(const uint8_t bytes[], size_t bytes_len, char hex[], bool switch_endian) {
-    Require(bytes != NULL);
-    Require(hex != NULL);
-    Require((void *)bytes != (void *)hex);
+    assert(bytes != NULL);
+    assert(hex != NULL);
+    assert((void *)bytes != (void *)hex);
 
     if (bytes_len == 0) {
         *hex = '\0';
@@ -63,9 +64,9 @@ size_t bytes_to_hex(const uint8_t bytes[], size_t bytes_len, char hex[], bool sw
 /// @param c
 /// @return 0x00-0x0F if valid, 0xFF if invalid
 static inline uint8_t parse_hex_char(char c) {
-    if ((c >= '0') && (c <= '9')) return c - '0';
-    if ((c >= 'A') && (c <= 'F')) return c - 'A' + 10;
-    if ((c >= 'a') && (c <= 'f')) return c - 'a' + 10;
+    if ((c >= '0') && (c <= '9')) return (uint8_t)(c - '0');
+    if ((c >= 'A') && (c <= 'F')) return (uint8_t)(c - 'A' + 10);
+    if ((c >= 'a') && (c <= 'f')) return (uint8_t)(c - 'a' + 10);
     return 0xFF;  // invalid
 }
 
@@ -77,10 +78,10 @@ static inline uint8_t parse_hex_char(char c) {
 /// @return 写入的长度，即`hex_len/2`。如果失败的话，返回0
 /// @note require `hex[] != bytes[]`
 size_t hex_to_bytes(const char hex[], size_t hex_len, uint8_t bytes[], bool switch_endian) {
-    Require(bytes != NULL);
-    Require(hex != NULL);
-    Require((void *)bytes != (void *)hex);
-    Require((hex_len & 1) == 0);
+    assert(bytes != NULL);
+    assert(hex != NULL);
+    assert((void *)bytes != (void *)hex);
+    assert((hex_len & 1) == 0);
 
     if (hex_len == 0) {
         return 0;
@@ -96,7 +97,7 @@ size_t hex_to_bytes(const char hex[], size_t hex_len, uint8_t bytes[], bool swit
             return 0;
         }
 
-        *bytes_ptr = (hi << 4) | lo;
+        *bytes_ptr = (uint8_t)(hi << 4) | lo;
         bytes_ptr += step;
     }
     return bytes_len;

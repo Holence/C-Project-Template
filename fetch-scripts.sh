@@ -29,19 +29,20 @@ fetch (){
 }
 
 LIST="""
-    utils/utils.h
-    utils/Kconfig
-    utils/macro.h
+    utils/debug.h
     utils/hex.c
     utils/hex.h
+    utils/Kconfig
+    utils/macro.h
     utils/types.h
-    utils/debug.h
-    scripts/kconfig-build.mk
+    utils/utils.c
+    utils/utils.h
     scripts/addon/flex-bison.mk
-    scripts/tools.mk
+    scripts/build.mk
+    scripts/kconfig-build.mk
     scripts/Kconfig.compiler
     scripts/setting.mk
-    scripts/build.mk
+    scripts/tools.mk
 """
 
 for file in $LIST
